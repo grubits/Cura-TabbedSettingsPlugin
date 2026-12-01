@@ -6,10 +6,14 @@ import json
 
 from UM.Version import Version
 from UM.Application import Application
+from UM.Extension import Extension
 from UM.Logger import Logger
 
 from . import TabbedSettingsPlugin
 from . import TabbedSettingsIncompatibleVersion
+
+# Cura 5.14 and later has tabbed settings built in
+FIRST_CURA_VERSION_WITH_NATIVE_TABS = Version("5.14")
 
 
 def getMetaData():
@@ -19,9 +23,18 @@ def getMetaData():
 def register(app):
     if __matchVersion():
         return {"extension": TabbedSettingsPlugin.TabbedSettingsPlugin()}
+    elif __hasNativeTabbedSettings():
+        Logger.log("i", "Plugin not loaded because this version of Cura has tabbed settings built in")
+        return {"extension": Extension()}
     else:
         Logger.log("w", "Plugin not loaded because of a version mismatch")
         return {"extension": TabbedSettingsIncompatibleVersion.TabbedSettingsIncompatibleVersion()}
+
+
+def __hasNativeTabbedSettings():
+    cura_version = Version(Application.getInstance().getVersion())
+    cura_version = Version([cura_version.getMajor(), cura_version.getMinor()])
+    return cura_version >= FIRST_CURA_VERSION_WITH_NATIVE_TABS
 
 
 def __matchVersion():
